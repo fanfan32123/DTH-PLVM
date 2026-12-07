@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 from __future__ import annotations
-import csv, sys
+import sys
 from pathlib import Path
 import torch
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,14 +12,6 @@ active=['REFORMER','HLT4','CO2ABS','CO2COMP']
 for ds in active:
     assert (ROOT/'data'/ds).is_dir(), ds
 assert not (ROOT/'data_raw').exists(), 'old data_raw should not be shipped in v6'
-
-manifest=ROOT/'data'/'REGIME_BALANCED_SPLIT_MANIFEST.csv'
-assert manifest.exists()
-with manifest.open(encoding='utf-8-sig',newline='') as f:
-    rows=list(csv.DictReader(f))
-assert len(rows)==30, len(rows)  # 10 conditions x train/val/test
-for r in rows:
-    assert int(float(r['jump_episodes_q95'])) >= 1, r
 
 # Hamiltonian architecture must be identical with/without Slow.
 torch.manual_seed(13)
@@ -63,7 +55,7 @@ assert float(corr.detach().abs().max()) <= sh.slow_correction_bound + 1e-6
 pu=torch.randn(2,8,5); py=torch.randn(2,8,1); fu=torch.randn(2,1,5)
 pred,diag=full(pu,py,fu)
 assert pred.shape==(2,1,1) and torch.isfinite(pred).all()
-print('PASS v6: new four-dataset split, >=1 jump episode in every split,')
+print('PASS v6: new four-dataset layout,')
 print('         Hamiltonian-Slow decoupling, exact-zero Slow init, bounded state/correction, PSD Hamiltonian, H=1 forward.')
 print('slow_state_bound=',full.slow_state_bound)
 print('slow_forcing_max=',full.slow_forcing_max)

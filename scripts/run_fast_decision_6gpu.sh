@@ -12,7 +12,3 @@ python experiments/run_matrix.py \
   --matrix configs/fast_decision_matrix.csv \
   --gpus "$GPUS" --epochs "$EPOCHS" "${FORCE_ARGS[@]}" \
   --extra --patience 5
-python experiments/aggregate_results.py
-python experiments/analyze_slow_diagnostics.py
-python experiments/analyze_regime_metrics.py
-python experiments/build_specialized_paper_tables.py

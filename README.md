@@ -24,11 +24,11 @@ backbone when all three are switched off, which is what makes the ablations fair
 | `src/baselines.py` | Supplementary GRU/LSTM/MLP/TCN/Transformer heads (not paper-facing) |
 | `src/data.py` | Per-condition chronological loading, train-only scaling, window construction, balanced sampler |
 | `src/metrics.py` | RMSE / MAE / MAPE / R² / SEP / Bias and the condition-level SEM |
-| `experiments/` | Entry points: single run, matrix runner, aggregation, regime-stratified analysis, integrity checks |
+| `experiments/` | Entry points: single run, matrix and suite runners, dataset preparation, mechanism integrity checks |
 | `configs/` | Experiment matrices (`dataset, H, condition, suite, model, variant, seed, display_name`) and the default hyperparameter file |
 | `scripts/` | One-line launchers for each matrix, multi-GPU sharding, smoke and integrity checks |
 | `legacy/`, `reference_original/` | Byte-identical immutable copies of the uploaded OC-NDPLVM reproduction code (see `ORIGINAL_CODE_SHA256.txt`) |
-| `data/` | **Dataset metadata only.** The CSVs are not redistributed — see [Datasets](#datasets) |
+| `data/` | **Dataset descriptions only** (`dataset_info.json` per dataset). Neither the CSVs nor the realized split manifests are redistributed — see [Datasets](#datasets) |
 | `docs/BASELINE_IMPLEMENTATION_NOTES.md` | Per-baseline modelling ideas, DOIs, and the reproduction caveat |
 
 ## Method
@@ -177,10 +177,12 @@ Defaults (`configs/default_config.txt`), shared by all reported results:
 ## Datasets
 
 Four datasets from **different units of one chemical plant**. They are proprietary plant data and are
-**not included** in this repository. `data/<NAME>/dataset_info.json` documents each one's columns,
-sizes and split protocol; the per-regime split boundaries and the train-only jump thresholds are in
-`data/REGIME_BALANCED_SPLIT_MANIFEST.csv` and `data/JUMP_THRESHOLDS_TRAIN_ONLY.csv`, and
-`data/SHA256_SPLIT_CSVS.txt` lets you confirm you hold the same CSVs the paper used.
+**not included** in this repository, and neither are the derived split manifests — `data/` here carries
+only the per-dataset `dataset_info.json` descriptions (columns, shapes, target rule, split strategy).
+
+`experiments/prepare_teacher_datasets.py` regenerates the CSVs and the manifests from the original
+plant archives; the split rule it implements is described in [Datasets](#datasets) below and in each
+`dataset_info.json`.
 
 | Code | Unit | Process inputs | Quality target (last CSV column) | Regimes | Rows |
 |---|---|---|---|---|---|
@@ -242,21 +244,22 @@ REFORMER) they collapse to `0.0` and carry no uncertainty information — seed u
 the five-seed aggregation instead.
 
 **Seeds and statistics.** Benchmark and ablation tables use **five seeds (1024, 2048, 4096, 8192,
-16384)** and report *mean ± SEM of the mean* (`std(ddof=1)/√5`) via
-`experiments/aggregate_multiseed.py`. Seeds change initialisation and chronological chunk ordering
-only — the data split is fixed.
+16384)** and report *mean ± SEM of the mean* (`std(ddof=1)/√5`) across the five per-seed
+`metrics.csv` files. Seeds change initialisation and chronological chunk ordering only — the data
+split is fixed.
 
-**Regime-stratified ("specialized") analysis.** `experiments/analyze_regime_metrics.py` re-reads the
-frozen `result/*/predictions.csv` (no retraining) and slices the *same* predictions by process-only
-regimes: slow-drift score `‖EMA_t(x) - EMA_{t-L}(x)‖₂/√d_x` → `low/medium/high_drift`, jump score
-`‖x_t - EMA_{t-1}(x)‖₂/√d_x` → `normal/transition/abrupt`. Thresholds come from train-only scores
-and **quality is never used to define a subset**, which is what keeps the stratification honest. It
-then reports paired RMSE gains `100·(RMSE_ref - RMSE_cand)/RMSE_ref` for the six principled
+**Regime-stratified ("specialized") analysis.** The manuscript's Figures 4–6 stratify the *frozen*
+per-run predictions by process-only regimes rather than retraining: a slow-drift score
+`‖EMA_t(x) - EMA_{t-L}(x)‖₂/√d_x` gives `low/medium/high_drift` bins and a jump score
+`‖x_t - EMA_{t-1}(x)‖₂/√d_x` gives `normal/transition/abrupt` bins. Thresholds come from train-only
+scores and **quality is never used to define a subset**, which is what keeps the stratification
+honest. Paired RMSE gains are `100·(RMSE_ref - RMSE_cand)/RMSE_ref` for the six principled
 comparisons (`base→slow_only`, `hamiltonian_only→no_jump`, `no_slow→full` for the slow pathway;
-`base→jump_only`, `hamiltonian_only→no_slow`, `no_jump→full` for the jump pathway) and a
-mechanism-activation table (mean λ ratio abrupt/normal, Spearman(λ, jump score), `slow_to_base_ratio`
-high/low drift, lag-1 autocorrelation of the slow mean). `build_specialized_paper_tables.py` turns
-these into the paper tables. These are *mechanism* evidence and deliberately do not replace overall
+`base→jump_only`, `hamiltonian_only→no_slow`, `no_jump→full` for the jump pathway), alongside
+mechanism-activation diagnostics (mean λ ratio abrupt/normal, Spearman(λ, jump score),
+`slow_to_base_ratio` high/low drift, lag-1 autocorrelation of the slow mean). All of these inputs are
+already written per run into `predictions.csv`, so the stratification can be rebuilt from them. These
+are *mechanism* evidence and deliberately do not replace overall
 RMSE.
 
 ## Ablation switches
@@ -285,10 +288,12 @@ The last four rows are internal-mechanism ablations; `configs/ablation_matrix_co
 
 ## Results
 
-All numbers below are reproduced from the manuscript
+Every number below is taken from the manuscript
 (*Dual-Timescale Hamiltonian Consistency Probabilistic Latent Variable Model for Industrial Soft
-Sensing*, IEEE TII draft). They are **not** regenerated by this repository snapshot — no `result/`
-directory is included. To reproduce them, see [Running experiments](#running-experiments).
+Sensing*, IEEE TII draft), not from an archived run: this repository ships no `result/` directory and
+no table-assembly scripts. The code here is what produces the inputs — see
+[What the runners produce](#what-the-runners-produce) — and the datasets themselves are not
+redistributable, so the tables cannot be regenerated from this repository alone.
 
 ### Comparison with existing methods
 
@@ -506,10 +511,8 @@ python experiments/run_experiment.py --dataset REFORMER --model tts_oc_ndplvm \
   --variant full --seed 2048 --device cuda:0 --epochs 40
 ```
 
-Each run writes `result/<DATASET>_H1_KNOWN_<model>_<variant>_s<seed>/` containing `metrics.csv`,
-`per_condition_metrics.csv`, `predictions.csv` (31 diagnostic columns: `jump_lambda`, `jump_var`,
-`slow_gate`, `slow_to_base_ratio`, `control_norm`, …), `predictions.npz`, `training_history.csv`,
-`model.pt`, `summary.json`, `config.json` and **`protocol.json`** — the last is the authoritative
+Each run writes `result/<DATASET>_H1_KNOWN_<model>_<variant>_s<seed>/` (see
+[What the runners produce](#what-the-runners-produce)); **`protocol.json`** in it is the authoritative
 record of the protocol actually used for that run. A completed run is skipped unless `--overwrite`.
 
 Quick CPU sanity check (seconds, no data changes needed):
@@ -539,19 +542,25 @@ defaults to 4 per job. The five-seed core matrices are `configs/paper_core_multi
 directories are keyed by `(dataset, model, variant, seed)`, so parallel jobs never collide. Jobs are
 resumable: an existing `metrics.csv` is skipped unless `--force`.
 
-### Aggregation and analysis
+### What the runners produce
 
-```bash
-python experiments/aggregate_results.py                 # single-seed tables + console report
-python experiments/aggregate_multiseed.py               # MULTISEED_SUMMARY.csv, seed mean ± SEM
-bash    scripts/run_specialized_paper_evaluation.sh     # regime stratification, no retraining
-python experiments/build_specialized_paper_tables.py    # needs REGIME_PAIRED_GAINS.csv first
+This release ships the model, the training/evaluation path and the experiment runners; the scripts
+that assemble the paper's result tables are **not** included. Each run leaves everything needed to
+assemble them in its own directory:
+
+```
+result/<DATASET>_H1_KNOWN_<model>_<variant>_s<seed>/
+├── metrics.csv                 # macro_* and pooled_* for all six metrics + params/seconds
+├── per_condition_metrics.csv   # same, before the macro average
+├── predictions.csv             # per test target: true/pred/residual + 28 mechanism columns
+├── predictions.npz             # the same arrays
+├── training_history.csv, model.pt, config.json, summary.json, protocol.json
 ```
 
-`aggregate_results.py` writes `ALL_RESULTS.csv`, `ALL_PER_CONDITION_RESULTS.csv` and
-`TABLE_MAIN / TABLE_ABLATION / TABLE_MECHANISM_ABLATION / TABLE_COMPLETE_ABLATION / TABLE_COMPONENTS /
-TABLE_COMPARISON.csv` plus per-dataset tables; relative-RMSE columns are given against both the
-legacy OC-NDPLVM and the matched `base_reproduction`.
+So a comparison table is a group-by over `metrics.csv` — mean and `std(ddof=1)/√n` across the five
+seed directories for a `(dataset, model, variant)` triple. The regime-stratified analysis in
+[Evaluation protocol](#evaluation-protocol) is a join of `predictions.csv` against train-only
+thresholds; no retraining is involved.
 
 ### Mechanism self-checks
 
@@ -588,9 +597,14 @@ positive definite.
   `experiments/verify_final_mechanisms.py` asserts gradients on `moment_curvature_network`, a module
   removed when the closed-form quadratic moment path replaced it; `scripts/verify_data_integrity.sh`
   and `scripts/verify_teacher_data_integrity.sh` reference `DATA_SHA256.txt` /
-  `TEACHER_UPLOAD_SHA256.txt`, which are not part of this package. `configs/experiment_matrix.csv`,
-  `configs/diagnostic_matrix.csv` and `legacy_old_entrypoints/` also predate the four-dataset switch.
+  `TEACHER_UPLOAD_SHA256.txt`, which are not part of this package.
+  `configs/experiment_matrix.csv` and `configs/diagnostic_matrix.csv` predate the four-dataset switch.
   Use the equivalents listed above instead.
+* **This repository is the model and the experiment drivers, not the results pipeline.** The
+  table-assembly and regime-stratification scripts, and the derived split manifests, have been removed
+  from the release; the launchers in `scripts/` were trimmed accordingly and now stop after training.
+  Every input those steps consumed is still written per run (`metrics.csv`, `per_condition_metrics.csv`,
+  `predictions.csv`), so the analysis is reproducible from the run outputs.
 * Several `*_6gpu.sh` names are historical `exec` redirects (`run_multiseed_core_6gpu.sh` actually
   runs `configs/new_teacher_multiseed_matrix.csv`), and `--moment-output-scale`,
   `--moment-curvature-max`, `--moment-correction-max` are accepted and range-checked but no longer

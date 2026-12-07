@@ -10,4 +10,3 @@ python experiments/prepare_teacher_datasets.py
 python experiments/run_matrix.py \
   --matrix configs/new_teacher_comparison_matrix.csv \
   --gpus "$GPUS" --epochs "$EPOCHS" "${FORCE_ARGS[@]}"
-python experiments/aggregate_results.py

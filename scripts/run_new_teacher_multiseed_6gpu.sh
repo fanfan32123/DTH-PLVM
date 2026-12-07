@@ -10,6 +10,3 @@ python experiments/prepare_teacher_datasets.py
 python experiments/run_matrix.py \
   --matrix configs/new_teacher_multiseed_matrix.csv \
   --gpus "$GPUS" --epochs "$EPOCHS" "${FORCE_ARGS[@]}"
-python experiments/aggregate_multiseed.py
-python experiments/analyze_regime_metrics.py
-python experiments/build_specialized_paper_tables.py

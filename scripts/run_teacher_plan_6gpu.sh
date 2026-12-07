@@ -5,5 +5,3 @@ cd "$(dirname "$0")/.."
 # No pretrained/frozen-backbone warm-start is used.
 # Slow variants alone use chronological condition-balanced TBPTT because c_t is persistent.
 python experiments/run_suite.py --suite all --gpus 0,1,2,3,4,5 --seed 2048 "$@"
-python experiments/aggregate_results.py
-python experiments/analyze_slow_diagnostics.py || true

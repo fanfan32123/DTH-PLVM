@@ -12,7 +12,3 @@ python experiments/verify_v6_slow_and_data.py
 python experiments/run_matrix.py \
   --matrix configs/new_teacher_core_matrix.csv \
   --gpus "$GPUS" --epochs "$EPOCHS" "${FORCE_ARGS[@]}"
-python experiments/aggregate_results.py
-python experiments/analyze_slow_diagnostics.py
-python experiments/analyze_regime_metrics.py
-python experiments/build_specialized_paper_tables.py
