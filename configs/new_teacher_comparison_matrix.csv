@@ -1,0 +1,29 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+REFORMER,1,known,comparison,ndplvm,full,2048,NDPLVM
+REFORMER,1,known,comparison,dplvm,full,2048,DPLVM
+REFORMER,1,known,comparison,nplvr,full,2048,NPLVR
+REFORMER,1,known,comparison,pdtm,full,2048,PDTM
+REFORMER,1,known,comparison,dbpsfa,full,2048,DBPSFA
+REFORMER,1,known,comparison,dmvaer,full,2048,DMVAER
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+HLT4,1,known,comparison,ndplvm,full,2048,NDPLVM
+HLT4,1,known,comparison,dplvm,full,2048,DPLVM
+HLT4,1,known,comparison,nplvr,full,2048,NPLVR
+HLT4,1,known,comparison,pdtm,full,2048,PDTM
+HLT4,1,known,comparison,dbpsfa,full,2048,DBPSFA
+HLT4,1,known,comparison,dmvaer,full,2048,DMVAER
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2ABS,1,known,comparison,ndplvm,full,2048,NDPLVM
+CO2ABS,1,known,comparison,dplvm,full,2048,DPLVM
+CO2ABS,1,known,comparison,nplvr,full,2048,NPLVR
+CO2ABS,1,known,comparison,pdtm,full,2048,PDTM
+CO2ABS,1,known,comparison,dbpsfa,full,2048,DBPSFA
+CO2ABS,1,known,comparison,dmvaer,full,2048,DMVAER
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2COMP,1,known,comparison,ndplvm,full,2048,NDPLVM
+CO2COMP,1,known,comparison,dplvm,full,2048,DPLVM
+CO2COMP,1,known,comparison,nplvr,full,2048,NPLVR
+CO2COMP,1,known,comparison,pdtm,full,2048,PDTM
+CO2COMP,1,known,comparison,dbpsfa,full,2048,DBPSFA
+CO2COMP,1,known,comparison,dmvaer,full,2048,DMVAER

@@ -1,0 +1,57 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction
+REFORMER,1,known,component,tts_oc_ndplvm,slow_only,2048,Slow only
+REFORMER,1,known,component,tts_oc_ndplvm,jump_only,2048,Jump only
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,slow_jump,2048,Slow + Jump
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+REFORMER,1,known,main,tts_oc_ndplvm,full,2048,Full V2
+REFORMER,1,known,mechanism,tts_oc_ndplvm,full_no_slow_gate,2048,Full without slow gate
+REFORMER,1,known,mechanism,tts_oc_ndplvm,full_no_moment,2048,Full without Taylor moment correction
+REFORMER,1,known,mechanism,tts_oc_ndplvm,full_no_jump_innovation,2048,Full without innovation input to jump intensity
+REFORMER,1,known,mechanism,tts_oc_ndplvm,full_no_jump_sparsity,2048,Full without jump sparsity penalty
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+HLT4,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction
+HLT4,1,known,component,tts_oc_ndplvm,slow_only,2048,Slow only
+HLT4,1,known,component,tts_oc_ndplvm,jump_only,2048,Jump only
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,slow_jump,2048,Slow + Jump
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+HLT4,1,known,main,tts_oc_ndplvm,full,2048,Full V2
+HLT4,1,known,mechanism,tts_oc_ndplvm,full_no_slow_gate,2048,Full without slow gate
+HLT4,1,known,mechanism,tts_oc_ndplvm,full_no_moment,2048,Full without Taylor moment correction
+HLT4,1,known,mechanism,tts_oc_ndplvm,full_no_jump_innovation,2048,Full without innovation input to jump intensity
+HLT4,1,known,mechanism,tts_oc_ndplvm,full_no_jump_sparsity,2048,Full without jump sparsity penalty
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2ABS,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction
+CO2ABS,1,known,component,tts_oc_ndplvm,slow_only,2048,Slow only
+CO2ABS,1,known,component,tts_oc_ndplvm,jump_only,2048,Jump only
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,slow_jump,2048,Slow + Jump
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,main,tts_oc_ndplvm,full,2048,Full V2
+CO2ABS,1,known,mechanism,tts_oc_ndplvm,full_no_slow_gate,2048,Full without slow gate
+CO2ABS,1,known,mechanism,tts_oc_ndplvm,full_no_moment,2048,Full without Taylor moment correction
+CO2ABS,1,known,mechanism,tts_oc_ndplvm,full_no_jump_innovation,2048,Full without innovation input to jump intensity
+CO2ABS,1,known,mechanism,tts_oc_ndplvm,full_no_jump_sparsity,2048,Full without jump sparsity penalty
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2COMP,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction
+CO2COMP,1,known,component,tts_oc_ndplvm,slow_only,2048,Slow only
+CO2COMP,1,known,component,tts_oc_ndplvm,jump_only,2048,Jump only
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,slow_jump,2048,Slow + Jump
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,main,tts_oc_ndplvm,full,2048,Full V2
+CO2COMP,1,known,mechanism,tts_oc_ndplvm,full_no_slow_gate,2048,Full without slow gate
+CO2COMP,1,known,mechanism,tts_oc_ndplvm,full_no_moment,2048,Full without Taylor moment correction
+CO2COMP,1,known,mechanism,tts_oc_ndplvm,full_no_jump_innovation,2048,Full without innovation input to jump intensity
+CO2COMP,1,known,mechanism,tts_oc_ndplvm,full_no_jump_sparsity,2048,Full without jump sparsity penalty
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM

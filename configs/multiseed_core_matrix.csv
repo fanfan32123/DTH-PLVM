@@ -1,0 +1,121 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,1024,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,1024,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,1024,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,1024,Jump + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,1024,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,1024,Slow + Jump (no Hamiltonian)
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,4096,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,4096,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,4096,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,4096,Jump + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,4096,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,4096,Slow + Jump (no Hamiltonian)
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,8192,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,8192,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,8192,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,8192,Jump + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,8192,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,8192,Slow + Jump (no Hamiltonian)
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,16384,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,16384,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,16384,Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,16384,Jump + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,16384,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,16384,Slow + Jump (no Hamiltonian)
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,1024,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,1024,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,1024,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,1024,Jump + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,1024,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,1024,Slow + Jump (no Hamiltonian)
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,4096,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,4096,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,4096,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,4096,Jump + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,4096,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,4096,Slow + Jump (no Hamiltonian)
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,8192,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,8192,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,8192,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,8192,Jump + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,8192,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,8192,Slow + Jump (no Hamiltonian)
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,16384,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,16384,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,16384,Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,16384,Jump + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,16384,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,16384,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,1024,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,1024,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,1024,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,1024,Jump + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,1024,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,1024,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,4096,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,4096,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,4096,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,4096,Jump + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,4096,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,4096,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,8192,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,8192,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,8192,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,8192,Jump + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,8192,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,8192,Slow + Jump (no Hamiltonian)
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,16384,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,16384,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,16384,Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,16384,Jump + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,16384,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,16384,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,1024,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,1024,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,1024,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,1024,Jump + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,1024,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,1024,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,4096,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,4096,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,4096,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,4096,Jump + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,4096,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,4096,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,8192,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,8192,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,8192,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,8192,Jump + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,8192,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,8192,Slow + Jump (no Hamiltonian)
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,16384,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,16384,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,16384,Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,16384,Jump + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,16384,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,16384,Slow + Jump (no Hamiltonian)

@@ -1,0 +1,31 @@
+dataset,display_name,condition,split,rows,input_dim,target
+REFORMER,一段炉 / Primary Reformer,state1,train,8400,13,AR03001.PV
+REFORMER,一段炉 / Primary Reformer,state1,val,2800,13,AR03001.PV
+REFORMER,一段炉 / Primary Reformer,state1,test,2800,13,AR03001.PV
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode1,train,308,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode2,train,420,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode3,train,443,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode4,train,261,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode1,val,172,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode2,val,140,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode3,val,197,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode4,val,98,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode1,test,120,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode2,test,140,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode3,test,160,26,residual_CO_quality
+HLT4,高低变单元 / High-Low Transformer (4 modes),mode4,test,76,26,residual_CO_quality
+CO2ABS,CO2吸收塔 / CO2 Absorption Column,state1,train,18000,11,quality_last_column
+CO2ABS,CO2吸收塔 / CO2 Absorption Column,state1,val,6000,11,quality_last_column
+CO2ABS,CO2吸收塔 / CO2 Absorption Column,state1,test,6000,11,quality_last_column
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state1,train,126540,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state2,train,71850,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state3,train,123156,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state4,train,48969,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state1,val,42180,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state2,val,23950,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state3,val,41052,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state4,val,16323,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state1,test,42180,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state2,test,23950,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state3,test,41052,13,AI3012
+CO2COMP,二氧化碳四段压缩装置-氧气含量,state4,test,16324,13,AI3012

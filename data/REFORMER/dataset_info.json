@@ -1,0 +1,41 @@
+{
+  "display_name": "一段炉 / Primary Reformer",
+  "source_zip": "一段炉.zip",
+  "source_matrix": "Unit03_1_5_select_3",
+  "source_shape": [
+    14000,
+    14
+  ],
+  "target_rule": "teacher source: last column is quality variable; documentation: AR03001.PV oxygen content",
+  "note": "13 process variables + 1 oxygen-content quality variable.",
+  "dataset_code": "REFORMER",
+  "protocol": "per-condition chronological regime-balanced split; no random shuffling; no condition crossing; original 60/20/20 retained whenever train/val/test each already contain >=1 training-q95 process jump episode; otherwise nearest valid chronological boundaries are selected",
+  "input_dim": 13,
+  "target_column_in_prepared_csv": "AR03001.PV",
+  "columns": [
+    "FR03001.PV",
+    "FR03002.PV",
+    "PC03002.PV",
+    "PC03007.PV",
+    "TI03001.PV",
+    "TI03009.PV",
+    "TR03012.PV",
+    "TI03013.PV",
+    "TI03014.PV",
+    "TR03015.PV",
+    "TR03016.PV",
+    "TR03017.PV",
+    "TR03020.PV",
+    "AR03001.PV"
+  ],
+  "conditions": {
+    "state1": 14000
+  },
+  "split_strategy": {
+    "process_only": true,
+    "target_y_used": false,
+    "ema_rate": 0.05,
+    "jump_threshold": "dataset-level q95 from original training prefixes only",
+    "boundary_rule": "never cut inside a detected jump episode"
+  }
+}

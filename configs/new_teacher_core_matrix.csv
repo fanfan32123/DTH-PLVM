@@ -1,0 +1,37 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+REFORMER,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Original OC-NDPLVM (matched protocol)
+REFORMER,1,known,component,tts_oc_ndplvm,slow_only,2048,Original + Slow
+REFORMER,1,known,component,tts_oc_ndplvm,jump_only,2048,Original + Jump
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Original + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Full - Slow = Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Full - Jump = Slow + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Full - Hamiltonian = Slow + Jump
+HLT4,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+HLT4,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Original OC-NDPLVM (matched protocol)
+HLT4,1,known,component,tts_oc_ndplvm,slow_only,2048,Original + Slow
+HLT4,1,known,component,tts_oc_ndplvm,jump_only,2048,Original + Jump
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Original + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Full - Slow = Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Full - Jump = Slow + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Full - Hamiltonian = Slow + Jump
+CO2ABS,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2ABS,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Original OC-NDPLVM (matched protocol)
+CO2ABS,1,known,component,tts_oc_ndplvm,slow_only,2048,Original + Slow
+CO2ABS,1,known,component,tts_oc_ndplvm,jump_only,2048,Original + Jump
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Original + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Full - Slow = Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Full - Jump = Slow + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Full - Hamiltonian = Slow + Jump
+CO2COMP,1,known,comparison,legacy_oc_ndplvm,full,2048,Original OC-NDPLVM
+CO2COMP,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Original OC-NDPLVM (matched protocol)
+CO2COMP,1,known,component,tts_oc_ndplvm,slow_only,2048,Original + Slow
+CO2COMP,1,known,component,tts_oc_ndplvm,jump_only,2048,Original + Jump
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Original + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Full - Slow = Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Full - Jump = Slow + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_hamiltonian,2048,Full - Hamiltonian = Slow + Jump

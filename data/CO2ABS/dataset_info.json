@@ -1,0 +1,39 @@
+{
+  "display_name": "CO2吸收塔 / CO2 Absorption Column",
+  "source_zip": "CO2吸收塔.zip",
+  "source_matrix": "CO2_Absorption_pv_simulation_data_1",
+  "source_shape": [
+    30000,
+    12
+  ],
+  "target_rule": "teacher source marker: last column is the quality variable",
+  "note": "11 process variables + 1 quality variable.  Source material does not explicitly name the last-column tag.",
+  "dataset_code": "CO2ABS",
+  "protocol": "per-condition chronological regime-balanced split; no random shuffling; no condition crossing; original 60/20/20 retained whenever train/val/test each already contain >=1 training-q95 process jump episode; otherwise nearest valid chronological boundaries are selected",
+  "input_dim": 11,
+  "target_column_in_prepared_csv": "quality_last_column",
+  "columns": [
+    "x01",
+    "x02",
+    "x03",
+    "x04",
+    "x05",
+    "x06",
+    "x07",
+    "x08",
+    "x09",
+    "x10",
+    "x11",
+    "quality_last_column"
+  ],
+  "conditions": {
+    "state1": 30000
+  },
+  "split_strategy": {
+    "process_only": true,
+    "target_y_used": false,
+    "ema_rate": 0.05,
+    "jump_threshold": "dataset-level q95 from original training prefixes only",
+    "boundary_rule": "never cut inside a detected jump episode"
+  }
+}

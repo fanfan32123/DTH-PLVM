@@ -1,0 +1,9 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction check
+REFORMER,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+HLT4,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction check
+HLT4,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2ABS,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction check
+CO2ABS,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian
+CO2COMP,1,known,diagnostic,tts_oc_ndplvm,base_reproduction,2048,Base reproduction check
+CO2COMP,1,known,main,tts_oc_ndplvm,full,2048,Full = Slow + Jump + Hamiltonian

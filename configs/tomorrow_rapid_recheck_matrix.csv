@@ -1,0 +1,21 @@
+﻿dataset,H,condition,suite,model,variant,seed,display_name
+REFORMER,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Matched base
+REFORMER,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+REFORMER,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+REFORMER,1,known,main,tts_oc_ndplvm,full,2048,Full Slow + Jump + Hamiltonian
+HLT4,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Matched base
+HLT4,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+HLT4,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+HLT4,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+HLT4,1,known,main,tts_oc_ndplvm,full,2048,Full Slow + Jump + Hamiltonian
+CO2ABS,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Matched base
+CO2ABS,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2ABS,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2ABS,1,known,main,tts_oc_ndplvm,full,2048,Full Slow + Jump + Hamiltonian
+CO2COMP,1,known,component,tts_oc_ndplvm,base_reproduction,2048,Matched base
+CO2COMP,1,known,component,tts_oc_ndplvm,hamiltonian_only,2048,Hamiltonian only
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_slow,2048,Jump + Hamiltonian
+CO2COMP,1,known,ablation,tts_oc_ndplvm,no_jump,2048,Slow + Hamiltonian
+CO2COMP,1,known,main,tts_oc_ndplvm,full,2048,Full Slow + Jump + Hamiltonian

@@ -1,0 +1,9 @@
+# Keep the launcher scripts LF so they stay runnable on Linux training servers.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.csv  text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.pt   binary
+*.npz  binary

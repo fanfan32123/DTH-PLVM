@@ -1,0 +1,71 @@
+{
+  "display_name": "高低变单元 / High-Low Transformer (4 modes)",
+  "source_zip": "高低变单元.zip",
+  "source_matrix": "HLTData4modes.mat: dA1,dA2,dA3,dA4",
+  "source_shapes": {
+    "mode1": [
+      600,
+      27
+    ],
+    "mode2": [
+      700,
+      27
+    ],
+    "mode3": [
+      800,
+      27
+    ],
+    "mode4": [
+      435,
+      27
+    ]
+  },
+  "target_rule": "teacher marker: 12th column (1-based) is the quality variable",
+  "note": "dA is exactly the concatenation of dA1..dA4 and is intentionally not used as an extra condition.",
+  "dataset_code": "HLT4",
+  "protocol": "per-condition chronological regime-balanced split; no random shuffling; no condition crossing; original 60/20/20 retained whenever train/val/test each already contain >=1 training-q95 process jump episode; otherwise nearest valid chronological boundaries are selected",
+  "input_dim": 26,
+  "target_column_in_prepared_csv": "residual_CO_quality",
+  "columns": [
+    "x01",
+    "x02",
+    "x03",
+    "x04",
+    "x05",
+    "x06",
+    "x07",
+    "x08",
+    "x09",
+    "x10",
+    "x11",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "x21",
+    "x22",
+    "x23",
+    "x24",
+    "x25",
+    "x26",
+    "residual_CO_quality"
+  ],
+  "conditions": {
+    "mode1": 600,
+    "mode2": 700,
+    "mode3": 800,
+    "mode4": 435
+  },
+  "split_strategy": {
+    "process_only": true,
+    "target_y_used": false,
+    "ema_rate": 0.05,
+    "jump_threshold": "dataset-level q95 from original training prefixes only",
+    "boundary_rule": "never cut inside a detected jump episode"
+  }
+}

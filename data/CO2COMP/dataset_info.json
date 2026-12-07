@@ -1,0 +1,60 @@
+{
+  "display_name": "二氧化碳四段压缩装置-氧气含量",
+  "source_zip": "二氧化碳四段压缩装置-氧气含量数据.zip",
+  "source_matrix": "State1.mat..State4.mat",
+  "source_shapes": {
+    "state1": [
+      210900,
+      14
+    ],
+    "state2": [
+      119750,
+      14
+    ],
+    "state3": [
+      205260,
+      14
+    ],
+    "state4": [
+      81616,
+      14
+    ]
+  },
+  "target_rule": "source 数据说明.md: first 13 tags are auxiliary variables; AI3012 is the quality variable",
+  "sampling": "1 minute in source description",
+  "continuity_note": "source notes that some corrected periods may be discontinuous and state3/state4 are not continuous; states are kept as independent trajectories and windows never cross state boundaries.",
+  "timestamp_note": "source CSV files include timestamps; the MAT files contain the same 14 numeric channels without timestamp. Model inputs use numeric process channels only.",
+  "dataset_code": "CO2COMP",
+  "protocol": "per-condition chronological regime-balanced split; no random shuffling; no condition crossing; original 60/20/20 retained whenever train/val/test each already contain >=1 training-q95 process jump episode; otherwise nearest valid chronological boundaries are selected",
+  "input_dim": 13,
+  "target_column_in_prepared_csv": "AI3012",
+  "columns": [
+    "FI3024",
+    "PDI3012",
+    "PIC3030",
+    "TI3037",
+    "TI3038",
+    "TI4043",
+    "PI4043",
+    "FIC3004",
+    "FI4040",
+    "PI4040",
+    "TI4040",
+    "TI4042",
+    "PI4042",
+    "AI3012"
+  ],
+  "conditions": {
+    "state1": 210900,
+    "state2": 119750,
+    "state3": 205260,
+    "state4": 81616
+  },
+  "split_strategy": {
+    "process_only": true,
+    "target_y_used": false,
+    "ema_rate": 0.05,
+    "jump_threshold": "dataset-level q95 from original training prefixes only",
+    "boundary_rule": "never cut inside a detected jump episode"
+  }
+}
