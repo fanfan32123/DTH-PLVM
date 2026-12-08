@@ -23,13 +23,13 @@ PyTorch implementation and experiment suite for **one-step ($H = 1$) quality-var
 
 1. **Persistent Slow-State Conditioning (`use_slow`)** — a bounded mean-reverting slow SDE driven by a low-frequency EMA process baseline, coupled to the fast prior through a zero-initialized FiLM modulation path and a drift-selective scalar gate.
 2. **Compensated Jump-Moment Modelling (`use_jump`)** — an innovation-driven, zero-mean compensated jump process propagating conditional second moments into the fast prior variance without injecting arbitrary mean bias, coupled to point prediction through a closed-form quadratic moment-aware decoder.
-3. **Hamiltonian-Consistent Optimal Control (`use_hamiltonian`)** — a strictly convex quadratic value function guaranteeing analytical local Hamiltonian stationarity ($\nu^* = -L^\top \nabla_z V_\omega$), merged with the prior via stabilized precision-weighted posterior fusion.
+3. **Hamiltonian-Consistent Optimal Control (`use_hamiltonian`)** — a strictly convex quadratic value function guaranteeing analytical local Hamiltonian stationarity ($`\nu^* = -L^\top \nabla_z V_\omega`$), merged with the prior via stabilized precision-weighted posterior fusion.
 
 When all three mechanisms are switched off, the architecture reduces **strictly** to the anchored OC-NDPLVM backbone, ensuring fair and controlled ablations.
 
 > [!NOTE]
 > **Naming Map** — The same model appears under several labels across the paper and codebase:
-> `DTH-PLVM` (manuscript) $\equiv$ `TwoTimeScaleOCNDPLVM` (class in `src/model.py`) $\equiv$ `tts_oc_ndplvm` (CLI `--model` flag) $\equiv$ `TS-OC-NDPLVM` / `TS-HC-OC-NDPLVM` (earlier internal notes).
+> `DTH-PLVM` (manuscript) $`\equiv`$ `TwoTimeScaleOCNDPLVM` (class in `src/model.py`) $`\equiv`$ `tts_oc_ndplvm` (CLI `--model` flag) $`\equiv`$ `TS-OC-NDPLVM` / `TS-HC-OC-NDPLVM` (earlier internal notes).
 
 ### Architecture Flow
 
@@ -83,66 +83,66 @@ flowchart LR
 
 At sampling index $t$:
 
-- $u_t \in \mathbb{R}^{d_u}$ denotes process covariates, $z_t \in \mathbb{R}^{d_z}$ the fast latent state, and $c_t \in \mathbb{R}^{d_c}$ the persistent slow latent state.
-- $y_t \in \mathbb{R}$ is the measured quality variable and $\widehat{y}_t$ its point prediction.
-- Subscripts/superscripts $\mathrm{base}$, $\mathrm{pri}$, $\mathrm{ctrl}$, and $\mathrm{post}$ denote the recurrent base prior, moment-conditioned prior, controlled candidate proposal, and fused posterior, respectively.
+- $`u_t \in \mathbb{R}^{d_u}`$ denotes process covariates, $`z_t \in \mathbb{R}^{d_z}`$ the fast latent state, and $`c_t \in \mathbb{R}^{d_c}`$ the persistent slow latent state.
+- $`y_t \in \mathbb{R}`$ is the measured quality variable and $`\widehat{y}_t`$ its point prediction.
+- Subscripts/superscripts $`\mathrm{base}`$, $`\mathrm{pri}`$, $`\mathrm{ctrl}`$, and $`\mathrm{post}`$ denote the recurrent base prior, moment-conditioned prior, controlled candidate proposal, and fused posterior, respectively.
 
-The covariate encoder is a multi-layer GRU (`src/model.py`), and the fast state transition uses one Planar Flow per latent coordinate (`PlanarFlow`, `TransitionModel`) alongside a control head — both retained verbatim from the OC-NDPLVM backbone. The task is fixed to **one-step prediction ($H = 1$) with known operating conditions**: each regime CSV is loaded chronologically, $y_t$ is predicted from $u_{t-h+1:t}$ and $y_{t-h:t-1}$, and $y_t$ is never observed at target inference time.
+The covariate encoder is a multi-layer GRU (`src/model.py`), and the fast state transition uses one Planar Flow per latent coordinate (`PlanarFlow`, `TransitionModel`) alongside a control head — both retained verbatim from the OC-NDPLVM backbone. The task is fixed to **one-step prediction ($H = 1$) with known operating conditions**: each regime CSV is loaded chronologically, $`y_t`$ is predicted from $`u_{t-h+1:t}`$ and $`y_{t-h:t-1}`$, and $`y_t`$ is never observed at target inference time.
 
 ---
 
 ### 1. Persistent Slow-State Conditioning (`use_slow`)
 
-A low-frequency exponential moving average (EMA) process baseline $\bar{u}_t = (1 - \rho)\bar{u}_{t-1} + \rho u_t$ drives a **bounded mean-reverting SDE** that persists continuously across windows (`_slow_step`):
+A low-frequency exponential moving average (EMA) process baseline $`\bar{u}_t = (1 - \rho)\bar{u}_{t-1} + \rho u_t`$ drives a **bounded mean-reverting SDE** that persists continuously across windows (`_slow_step`):
 
-$$
+```math
 \begin{aligned}
 \alpha_t &= \alpha_{\max}\,\sigma(\alpha_{\mathrm{raw}}) + \varepsilon, \\
-f_t &= F_{\max}\tanh\!\bigl(W_u \bar{u}_t\bigr), \\
-c_t &= C_{\max}\tanh\!\left(\frac{c_{t-1} + \Delta t\,\varepsilon_s\bigl(-\alpha_t \odot c_{t-1} + f_t\bigr)}{C_{\max}}\right).
+f_t &= F_{\max}\tanh\bigl(W_u \bar{u}_t\bigr), \\
+c_t &= C_{\max}\tanh\left(\frac{c_{t-1} + \Delta t\,\varepsilon_s\bigl(-\alpha_t \odot c_{t-1} + f_t\bigr)}{C_{\max}}\right).
 \end{aligned}
-$$
+```
 
-Two auxiliary diagonal variances are propagated alongside the slow mean: a continuous diffusion variance $v_{\mathrm{cont},t}$ with linear propagation factor $a_t = 1 - \Delta t\,\varepsilon_s\,\alpha_t$, and the jump variance $v_{\mathrm{jump},t}$ defined in §2 (both clipped to $[0, 10^6]$):
+Two auxiliary diagonal variances are propagated alongside the slow mean: a continuous diffusion variance $`v_{\mathrm{cont},t}`$ with linear propagation factor $`a_t = 1 - \Delta t\,\varepsilon_s\,\alpha_t`$, and the jump variance $`v_{\mathrm{jump},t}`$ defined in §2 (both clipped to $`[0, 10^6]`$):
 
-$$
-v_{\mathrm{cont},t} = a_t^{\odot 2} \odot v_{\mathrm{cont},t-1} + b_t^{\odot 2}\,\Delta t\,\varepsilon_s, \qquad b_t = \operatorname{softplus}\!\bigl(g_b(\phi(c_{t-1}))\bigr) + \varepsilon,
-$$
+```math
+v_{\mathrm{cont},t} = a_t^{\odot 2} \odot v_{\mathrm{cont},t-1} + b_t^{\odot 2}\,\Delta t\,\varepsilon_s, \qquad b_t = \mathrm{softplus}\bigl(g_b(\phi(c_{t-1}))\bigr) + \varepsilon,
+```
 
-where $\phi(c) = \tanh(c / s_c)$. The slow state modulates the fast prior mean via a **bounded gain/bias FiLM path paired with a drift-selective scalar gate** (`_slow_modulate`):
+where $`\phi(c) = \tanh(c / s_c)`$. The slow state modulates the fast prior mean via a **bounded gain/bias FiLM path paired with a drift-selective scalar gate** (`_slow_modulate`):
 
-$$
+```math
 \begin{aligned}
 [r_\gamma;\, r_\beta] &= W_m\,\phi(c_t) + b_m, \qquad \gamma = 1 + s_\gamma\tanh(r_\gamma), \qquad \beta = s_\beta\tanh(r_\beta), \\
-\Delta\mu_{\mathrm{raw}} &= (\gamma - 1) \odot \mu_{\mathrm{base}} + \beta, \qquad \Delta\mu = B_s\tanh\!\left(\frac{\Delta\mu_{\mathrm{raw}}}{B_s}\right), \\
-d_{s,t} &= \frac{\Delta t\,\varepsilon_s}{\sqrt{d_c}}\,\bigl\lVert -\alpha_t \odot c_t + f_t \bigr\rVert_2, \qquad g_{s,t} = \sigma\!\Bigl(G_\eta\bigl([\phi(c_t);\,\log(1 + d_{s,t})]\bigr)\Bigr), \\
+\Delta\mu_{\mathrm{raw}} &= (\gamma - 1) \odot \mu_{\mathrm{base}} + \beta, \qquad \Delta\mu = B_s\tanh\left(\frac{\Delta\mu_{\mathrm{raw}}}{B_s}\right), \\
+d_{s,t} &= \frac{\Delta t\,\varepsilon_s}{\sqrt{d_c}}\,\bigl\lVert -\alpha_t \odot c_t + f_t \bigr\rVert_2, \qquad g_{s,t} = \sigma\Bigl(G_\eta\bigl([\phi(c_t);\,\log(1 + d_{s,t})]\bigr)\Bigr), \\
 \mu_{\mathrm{pri}} &= \mu_{\mathrm{base}} + g_{s,t}\,\Delta\mu.
 \end{aligned}
-$$
+```
 
-Here $B_s$ enforces an elementwise correction budget and $d_{s,t}$ is the normalized slow-drift score. $W_m$ and $b_m$ are initialized to **exact zeros** and the gate bias to $-2.5$, so enabling the slow branch starts as a strict no-op and opens only when supported by data.
+Here $`B_s`$ enforces an elementwise correction budget and $`d_{s,t}`$ is the normalized slow-drift score. $`W_m`$ and $`b_m`$ are initialized to **exact zeros** and the gate bias to $-2.5$, so enabling the slow branch starts as a strict no-op and opens only when supported by data.
 
 ---
 
 ### 2. Compensated Jump-Moment Modelling (`use_jump`)
 
-Abrupt condition transitions are captured through **conditional second moments rather than sampled jump events**. Jump intensity is driven by the preceding slow state and the process covariate innovation $\delta u_t = u_t - \bar{u}_{t-1}$:
+Abrupt condition transitions are captured through **conditional second moments rather than sampled jump events**. Jump intensity is driven by the preceding slow state and the process covariate innovation $`\delta u_t = u_t - \bar{u}_{t-1}`$:
 
-$$
+```math
 \begin{aligned}
-\lambda_t &= \lambda_{\max}\,\sigma\!\Bigl(W_\lambda\bigl[\phi(c_{t-1});\,\delta u_t\bigr] + b_\lambda\Bigr), \\
-\mathbb{E}[\Delta c_J] &= 0, \qquad \operatorname{Var}(\Delta c_J) = \lambda_t\,s_J^{\odot 2}\,\Delta t, \qquad s_J = \operatorname{softplus}(\ell_J) + \varepsilon, \\
+\lambda_t &= \lambda_{\max}\,\sigma\Bigl(W_\lambda\bigl[\phi(c_{t-1});\,\delta u_t\bigr] + b_\lambda\Bigr), \\
+\mathbb{E}[\Delta c_J] &= 0, \qquad \mathrm{Var}(\Delta c_J) = \lambda_t\,s_J^{\odot 2}\,\Delta t, \qquad s_J = \mathrm{softplus}(\ell_J) + \varepsilon, \\
 v_{\mathrm{jump},t} &= a_t^{\odot 2} \odot v_{\mathrm{jump},t-1} + \lambda_t\,s_J^{\odot 2}\,\Delta t.
 \end{aligned}
-$$
+```
 
-Because the jump is *compensated* ($\mathbb{E}[\Delta c_J] = 0$), no ungrounded mean bias is injected. Both continuous slow variance and jump variance load onto the fast prior through a single shared loading matrix $M \in \mathbb{R}^{d_z \times d_c}$:
+Because the jump is *compensated* ($`\mathbb{E}[\Delta c_J] = 0`$), no ungrounded mean bias is injected. Both continuous slow variance and jump variance load onto the fast prior through a single shared loading matrix $`M \in \mathbb{R}^{d_z \times d_c}`$:
 
-$$
+```math
 v_{\mathrm{pri}} = v_{\mathrm{base}} + s_v\,(M \odot M)\,v_{\mathrm{cont}} + (M \odot M)\,v_{\mathrm{jump}}.
-$$
+```
 
-Note the intentional asymmetry: the continuous slow variance is attenuated by $s_v \in [0, 1]$, whereas the jump variance is unattenuated.
+Note the intentional asymmetry: the continuous slow variance is attenuated by $`s_v \in [0, 1]`$, whereas the jump variance is unattenuated.
 
 ---
 
@@ -150,14 +150,14 @@ Note the intentional asymmetry: the continuous slow variance is attenuated by $s
 
 The quality observation head is parameterized as a quadratic map with bounded diagonal curvature, yielding an **exact closed-form Gaussian first moment** so that latent variance changes directly inform the point prediction:
 
-$$
+```math
 \begin{aligned}
 g_\theta(z) &= W_y z + b_y + \frac{1}{2}\sum_{i=1}^{d_z} \kappa_i z_i^2, \qquad \kappa = \kappa_{\max}\tanh(\kappa_{\mathrm{raw}}), \\
 \widehat{y}_t &= \mathbb{E}\bigl[g_\theta(z)\bigr] = W_y \mu_{\mathrm{pri}} + b_y + \frac{1}{2}\sum_{i=1}^{d_z} \kappa_i\Bigl((\mu_{\mathrm{pri}})_i^2 + (v_{\mathrm{pri}})_i\Bigr).
 \end{aligned}
-$$
+```
 
-This is a shared nuisance parameterization across all proposed-model ablations rather than a fourth separate contribution: it provides the exact mathematical pathway by which zero-mean jump variance enters $\widehat{y}_t$. `LegacyOCNDPLVM` retains a strictly linear observation head ($\kappa \equiv 0$).
+This is a shared nuisance parameterization across all proposed-model ablations rather than a fourth separate contribution: it provides the exact mathematical pathway by which zero-mean jump variance enters $`\widehat{y}_t`$. `LegacyOCNDPLVM` retains a strictly linear observation head ($`\kappa \equiv 0`$).
 
 ---
 
@@ -165,27 +165,27 @@ This is a shared nuisance parameterization across all proposed-model ablations r
 
 A strictly convex, context-dependent quadratic value function is constructed so its state Hessian $P$ is positive definite by construction via a lower-triangular Cholesky factor $R$ with positive diagonal:
 
-$$
+```math
 \begin{aligned}
 V_\omega(z, \xi_t) &= a_t + q_t^\top z + \frac{1}{2}\,z^\top P z, \qquad P = R R^\top + \varepsilon I \succ 0, \\
 \xi_t &= \bigl[\tilde{y}_t;\,\log(1 + v_{\mathrm{pri}})\bigr], \qquad \nabla_z V_\omega(z, \xi_t) = q_t + P z, \\
-H(\nu; p_t) &= \frac{1}{2}\lVert \nu \rVert_2^2 + p_t^\top L\nu, \qquad L = \operatorname{diag}\!\bigl(\operatorname{softplus}(\ell_L) + \varepsilon\mathbf{1}\bigr), \\
+H(\nu; p_t) &= \frac{1}{2}\lVert \nu \rVert_2^2 + p_t^\top L\nu, \qquad L = \mathrm{diag}\bigl(\mathrm{softplus}(\ell_L) + \varepsilon\mathbf{1}\bigr), \\
 \nu^* &= -L^\top \nabla_z V_\omega(\mu_{\mathrm{pri}}, \xi_t).
 \end{aligned}
-$$
+```
 
-Because $\nabla_\nu^2 H = I \succ 0$, $\nu^*$ is the **unique** minimizer and satisfies the local Hamiltonian stationarity condition $\nu^* + L^\top p_t = 0$ analytically, replacing unconstrained control approximation. Here $\tilde{y}_t$ equals the observed $y_t$ at historical steps and the model's own $\widehat{y}_t$ at the unobserved target step (ground-truth $y_t$ is never leaked). Crucially, $\xi_t$ deliberately **excludes** $c_t$, ensuring the `H` $\to$ `S+H` ablation changes exactly one mechanism.
+Because $`\nabla_\nu^2 H = I \succ 0`$, $`\nu^*`$ is the **unique** minimizer and satisfies the local Hamiltonian stationarity condition $`\nu^* + L^\top p_t = 0`$ analytically, replacing unconstrained control approximation. Here $`\tilde{y}_t`$ equals the observed $`y_t`$ at historical steps and the model's own $`\widehat{y}_t`$ at the unobserved target step (ground-truth $`y_t`$ is never leaked). Crucially, $`\xi_t`$ deliberately **excludes** $`c_t`$, ensuring the `H` $`\to`$ `S+H` ablation changes exactly one mechanism.
 
-The analytical control yields a controlled proposal mean $\mu_{\mathrm{ctrl}} = \mu_{\mathrm{pri}} + \Delta t\,L\nu^*$, paired with variance $v_{\mathrm{ctrl}}$ from the control head, and merged with the prior via **stabilized precision-weighted fusion**:
+The analytical control yields a controlled proposal mean $`\mu_{\mathrm{ctrl}} = \mu_{\mathrm{pri}} + \Delta t\,L\nu^*`$, paired with variance $`v_{\mathrm{ctrl}}`$ from the control head, and merged with the prior via **stabilized precision-weighted fusion**:
 
-$$
+```math
 \begin{aligned}
 d &= v_{\mathrm{pri}} + v_{\mathrm{ctrl}} + \varepsilon, \qquad w_{\mathrm{pri}} = \frac{v_{\mathrm{ctrl}}}{d}, \qquad w_{\mathrm{ctrl}} = \frac{v_{\mathrm{pri}}}{d}, \\
 \mu_{\mathrm{post}} &= w_{\mathrm{pri}} \odot \mu_{\mathrm{pri}} + w_{\mathrm{ctrl}} \odot \mu_{\mathrm{ctrl}}, \qquad v_{\mathrm{post}} = \frac{v_{\mathrm{pri}} \odot v_{\mathrm{ctrl}}}{d} + \varepsilon.
 \end{aligned}
-$$
+```
 
-Consequently, a jump-inflated prior variance $v_{\mathrm{pri}}$ *automatically* increases the fusion weight $w_{\mathrm{ctrl}}$ placed on the analytical control proposal — coupling all three mechanisms coherently.
+Consequently, a jump-inflated prior variance $`v_{\mathrm{pri}}`$ *automatically* increases the fusion weight $`w_{\mathrm{ctrl}}`$ placed on the analytical control proposal — coupling all three mechanisms coherently.
 
 ---
 
@@ -193,7 +193,7 @@ Consequently, a jump-inflated prior variance $v_{\mathrm{pri}}$ *automatically* 
 
 The model is trained jointly end-to-end (no backbone parameters are frozen) under:
 
-$$
+```math
 \begin{aligned}
 \mathcal{L} &= \mathcal{L}_{\mathrm{pred}} + \mathcal{L}_{\mathrm{ctrl}} + \mathcal{R}_{\mathrm{jump}} + \mathcal{R}_{\mathrm{slow}}, \\
 \mathcal{L}_{\mathrm{pred}} &= \frac{1}{B}\sum_{b=1}^{B} \bigl(\widehat{y}_{b,T} - y_{b,T}\bigr)^2, \\
@@ -201,13 +201,13 @@ $$
 \mathcal{R}_{\mathrm{jump}} &= \frac{\eta_J}{B T}\sum_{b=1}^{B}\sum_{t=1}^{T} \frac{\lambda_{b,t}}{\max(\lambda_{\max}, 10^{-8})}, \\
 \mathcal{R}_{\mathrm{slow}} &= \frac{\eta_s}{B T}\sum_{b=1}^{B}\sum_{t=1}^{T} \bigl[\max(0,\, r_{b,t} - \tau_s)\bigr]^2, \qquad r_{b,t} = \frac{\lVert \Delta\mu_{\mathrm{slow},b,t} \rVert_2}{\lVert \mu_{\mathrm{base},b,t} \rVert_2 + \varepsilon}.
 \end{aligned}
-$$
+```
 
-Both auxiliary regularizers are intentionally weak ($\eta_J = 2\times 10^{-4}$, $\eta_s = 5\times 10^{-4}$, $\tau_s = 0.05$).
+Both auxiliary regularizers are intentionally weak ($`\eta_J = 2\times 10^{-4}`$, $`\eta_s = 5\times 10^{-4}`$, $`\tau_s = 0.05`$).
 
 **Key Protocol Guarantees:**
 
-- **Condition-balanced chronological training** (`train_epoch_persistent_slow`): every operating condition receives exactly $\lceil n_i / L_{\mathrm{tbptt}} \rceil$ optimizer chunks per epoch, preventing long regimes from dominating short ones (asserted at runtime).
+- **Condition-balanced chronological training** (`train_epoch_persistent_slow`): every operating condition receives exactly $`\lceil n_i / L_{\mathrm{tbptt}} \rceil`$ optimizer chunks per epoch, preventing long regimes from dominating short ones (asserted at runtime).
 - **Persistent TBPTT**: truncated backpropagation detaches the computation graph across segments while **never resetting the numerical slow state**, preserving true cross-window continuity within each condition.
 - **Leak-free test-time warm-up**: the slow state is warmed using `train + val` process covariates only; no validation target $y$ is accessed.
 - **Strict offline inference**: no parameter updates occur on the test split for any method (`protocol.json` records `online_parameter_update: False`).
@@ -218,9 +218,9 @@ Defaults (`configs/default_config.txt`), shared across all reported experiments:
 
 | Group | Configuration |
 | :--- | :--- |
-| **Structure** | $d_z = 8$, $d_c = 4$, history $h = 8$, horizon $H = 1$, `rnn_dim = 32`, `rnn_layers = 2`, `control_dim = 8`, `hidden = 32` |
+| **Structure** | $`d_z = 8`$, $`d_c = 4`$, history $h = 8$, horizon $H = 1$, `rnn_dim = 32`, `rnn_layers = 2`, `control_dim = 8`, `hidden = 32` |
 | **Optimizer** | Adam with four learning-rate groups: `lr_fast = 1e-3`, `lr_slow = 2e-4`, `lr_jump = 5e-4`, `lr_value = 1e-3`; grad-clip `5.0`; `batch_size = 128` |
-| **Bounds & Scales** | $C_{\max} = 3.0$, $F_{\max} = 0.15$, $s_c = 1.50$, $\alpha_{\max} = 0.20$, $s_\gamma = 0.05$, $s_\beta = 0.05$, $B_s = 0.10$, $s_v = 0.25$, $M_{\mathrm{init}} = 0.50$, $\ell_{J,\mathrm{init}} = -2.0$ |
+| **Bounds & Scales** | $`C_{\max} = 3.0`$, $`F_{\max} = 0.15`$, $`s_c = 1.50`$, $`\alpha_{\max} = 0.20`$, $`s_\gamma = 0.05`$, $`s_\beta = 0.05`$, $`B_s = 0.10`$, $`s_v = 0.25`$, $`M_{\mathrm{init}} = 0.50`$, $`\ell_{J,\mathrm{init}} = -2.0`$ |
 | **Gate Initialization** | `slow_gate_bias_init = -2.50`, `jump_intensity_bias_init = -2.5` |
 | **Training Schedule** | `epochs = 40`, `patience = 8`, `slow_tbptt = 128` |
 
@@ -233,10 +233,10 @@ Four industrial datasets from **distinct processing units of a single chemical p
 > [!IMPORTANT]
 > **Proprietary Data Notice**: The plant datasets and derived split manifests are **not redistributed** in this repository. The `data/` directory contains only per-dataset `dataset_info.json` specifications (columns, shapes, target rules, and split strategy). `experiments/prepare_teacher_datasets.py` regenerates the CSVs and manifests from the original plant archives.
 
-| Code | Industrial Unit | Process Inputs ($d_u$) | Quality Target (Last CSV Column) | Regimes | Total Rows |
+| Code | Industrial Unit | Process Inputs ($`d_u`$) | Quality Target (Last CSV Column) | Regimes | Total Rows |
 | :--- | :--- | :---: | :--- | :---: | :---: |
-| `CO2ABS` | $\text{CO}_2$ absorption column | 11 | `quality_last_column` | 1 (`state1`) | 30,000 |
-| `CO2COMP` | $\text{CO}_2$ four-stage compression ($\text{O}_2$ content) | 13 | `AI3012` | 4 (`state1`–`state4`) | 617,526 |
+| `CO2ABS` | $`\text{CO}_2`$ absorption column | 11 | `quality_last_column` | 1 (`state1`) | 30,000 |
+| `CO2COMP` | $`\text{CO}_2`$ four-stage compression ($`\text{O}_2`$ content) | 13 | `AI3012` | 4 (`state1`–`state4`) | 617,526 |
 | **HLT** (`HLT4`) | High-low temperature shift converter (**two-regime subset**) | 26 | Column `11` (original index 11) | 2 (`state1`, `state2`) | 20,000 |
 | `REFORMER` | Primary reformer (一段炉) | 13 | `AR03001.PV` | 1 (`state1`) | 14,000 |
 
@@ -256,49 +256,49 @@ data/<DATASET>/
 
 The loader enforces strict invariants (raising `ValueError` on violation): the **last column is the quality target** and all preceding columns are process covariates; the header of the first training file is authoritative and must match across `train`/`val`/`test` in exact column order; regime name sets must match identically across splits.
 
-**Regime-Balanced Chronological Split.** Each regime is split chronologically ($60/20/20$ by default), never shuffled, and no rolling window crosses a regime or split boundary. A process-only jump score computed on train-standardized covariates ($\mathrm{ema\_rate} = 0.05$),
+**Regime-Balanced Chronological Split.** Each regime is split chronologically ($60/20/20$ by default), never shuffled, and no rolling window crosses a regime or split boundary. A process-only jump score computed on train-standardized covariates ($`\mathrm{ema\_rate} = 0.05`$),
 
-$$
-s_t = \frac{\lVert x_t - \operatorname{EMA}_{t-1}(x) \rVert_2}{\sqrt{d_x}},
-$$
+```math
+s_t = \frac{\lVert x_t - \mathrm{EMA}_{t-1}(x) \rVert_2}{\sqrt{d_x}},
+```
 
-defines a **train-prefix $q_{95}$ threshold**. A split boundary is shifted to the nearest legal boundary only if a segment would otherwise contain zero $q_{95}$ jump episodes, and never cuts inside an episode. `CO2ABS`, `REFORMER`, and all four `CO2COMP` regimes retain the default $60/20/20$ chronological split. For the **two-regime HLT subset** (`state1`, `state2`, 10,000 rows each), the overall split is exact $60/20/20$ (`12,000 / 4,000 / 4,000` rows; `11,984 / 3,984 / 3,984` effective $H=1, h=8$ windows) with fixed final $20\%$ test segments (`8001–10000` per regime): `state1` uses `1–5900` / `5901–8000` / `8001–10000` ($59/21/20$) and `state2` uses `1–6100` / `6101–8000` / `8001–10000` ($61/19/20$), selected strictly on the first 8,000 development points without accessing test data. **No test target is ever used to construct or select splits**, and scalers are fitted strictly on the training split pooled across regimes.
+defines a **train-prefix $`q_{95}`$ threshold**. A split boundary is shifted to the nearest legal boundary only if a segment would otherwise contain zero $`q_{95}`$ jump episodes, and never cuts inside an episode. `CO2ABS`, `REFORMER`, and all four `CO2COMP` regimes retain the default $60/20/20$ chronological split. For the **two-regime HLT subset** (`state1`, `state2`, 10,000 rows each), the overall split is exact $60/20/20$ (`12,000 / 4,000 / 4,000` rows; `11,984 / 3,984 / 3,984` effective $H=1, h=8$ windows) with fixed final 20% test segments (`8001–10000` per regime): `state1` uses `1–5900` / `5901–8000` / `8001–10000` ($59/21/20$) and `state2` uses `1–6100` / `6101–8000` / `8001–10000` ($61/19/20$), selected strictly on the first 8,000 development points without accessing test data. **No test target is ever used to construct or select splits**, and scalers are fitted strictly on the training split pooled across regimes.
 
 ---
 
 ## Evaluation Protocol
 
-All metrics in `src/metrics.py` are evaluated in **original target units** (predictions are inverse-scaled prior to scoring), with residual $e_i = \widehat{y}_i - y_i$:
+All metrics in `src/metrics.py` are evaluated in **original target units** (predictions are inverse-scaled prior to scoring), with residual $`e_i = \widehat{y}_i - y_i`$:
 
 | Metric | Mathematical Definition |
 | :--- | :--- |
-| **RMSE** | $\sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}$ |
-| **MAE** | $\frac{1}{n}\sum_{i=1}^{n} \lvert e_i \rvert$ |
-| **MAPE** | $\frac{100}{n}\sum_{i=1}^{n} \frac{\lvert e_i \rvert}{\mathrm{denom}_i}$, where $\mathrm{denom}_i = \lvert y_i \rvert$ if $\lvert y_i \rvert > 10^{-8}$ else $\overline{\lvert y \rvert} + 10^{-8}$ (guarded) |
-| **$\text{R}^2$** | $1 - \dfrac{\sum_{i=1}^{n} e_i^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2 + 10^{-12}}$ |
-| **SEP** | $\sqrt{\dfrac{1}{n-1}\sum_{i=1}^{n}(e_i - \bar{e})^2}$ — dispersion of *centered* residuals |
-| **Bias & BiasSE** | $\bar{e} = \frac{1}{n}\sum_{i=1}^{n} e_i$, $\quad \mathrm{BiasSE} = \dfrac{\mathrm{SEP}}{\sqrt{n}}$ |
+| **RMSE** | $`\sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}`$ |
+| **MAE** | $`\frac{1}{n}\sum_{i=1}^{n} \lvert e_i \rvert`$ |
+| **MAPE** | $`\frac{100}{n}\sum_{i=1}^{n} \frac{\lvert e_i \rvert}{\mathrm{denom}_i}`$, where $`\mathrm{denom}_i = \lvert y_i \rvert`$ if $`\lvert y_i \rvert > 10^{-8}`$ else $`\overline{\lvert y \rvert} + 10^{-8}`$ (guarded) |
+| **$`\text{R}^2`$** | $`1 - \dfrac{\sum_{i=1}^{n} e_i^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2 + 10^{-12}}`$ |
+| **SEP** | $`\sqrt{\dfrac{1}{n-1}\sum_{i=1}^{n}(e_i - \bar{e})^2}`$ — dispersion of *centered* residuals |
+| **Bias & BiasSE** | $`\bar{e} = \frac{1}{n}\sum_{i=1}^{n} e_i`$, $`\quad \mathrm{BiasSE} = \dfrac{\mathrm{SEP}}{\sqrt{n}}`$ |
 
 Two aggregation levels are tracked per run:
 
 - **Macro (`macro_*`)** — unweighted arithmetic mean across regimes plus regime-level SEM. **All headline RMSE, MAE, and SEP values in this repository and manuscript are macro-averaged.**
-- **Pooled (`pooled_r2`)** — $\text{R}^2$ computed once over all concatenated test samples (the manuscript reports pooled $\text{R}^2$; there is no separate $Q^2$).
+- **Pooled (`pooled_r2`)** — $`\text{R}^2`$ computed once over all concatenated test samples (the manuscript reports pooled $`\text{R}^2`$; there is no separate $`Q^2`$).
 
-For single-regime datasets (`CO2ABS`, `REFORMER`), per-seed regime-level `_se` columns collapse to `0.0`; uncertainty is quantified across **five random seeds (`1024, 2048, 4096, 8192, 16384`)** reported as $\text{mean} \pm \text{SEM}$ ($\mathrm{std}(\mathrm{ddof}=1)/\sqrt{5}$). Seeds affect initialization and chronological chunk ordering only; data splits remain fixed.
+For single-regime datasets (`CO2ABS`, `REFORMER`), per-seed regime-level `_se` columns collapse to `0.0`; uncertainty is quantified across **five random seeds (`1024, 2048, 4096, 8192, 16384`)** reported as $`\text{mean} \pm \text{SEM}`$ ($`\mathrm{std}(\mathrm{ddof}=1)/\sqrt{5}`$). Seeds affect initialization and chronological chunk ordering only; data splits remain fixed.
 
 **Regime-Stratified Mechanism Analysis.** Manuscript Figures 4–6 stratify *frozen* per-run predictions using process-only scores without retraining:
 
-$$
-s_{\mathrm{drift},t} = \frac{\lVert \operatorname{EMA}_t(x) - \operatorname{EMA}_{t-L}(x) \rVert_2}{\sqrt{d_x}}, \qquad s_{\mathrm{jump},t} = \frac{\lVert x_t - \operatorname{EMA}_{t-1}(x) \rVert_2}{\sqrt{d_x}},
-$$
+```math
+s_{\mathrm{drift},t} = \frac{\lVert \mathrm{EMA}_t(x) - \mathrm{EMA}_{t-L}(x) \rVert_2}{\sqrt{d_x}}, \qquad s_{\mathrm{jump},t} = \frac{\lVert x_t - \mathrm{EMA}_{t-1}(x) \rVert_2}{\sqrt{d_x}},
+```
 
 partitioning samples into `low`/`medium`/`high_drift` and `normal`/`transition`/`abrupt` bins using train-only thresholds (never touching $y$). Paired RMSE reductions are defined as:
 
-$$
+```math
 \Delta\mathrm{RMSE}\% = 100 \cdot \frac{\mathrm{RMSE}_{\mathrm{ref}} - \mathrm{RMSE}_{\mathrm{cand}}}{\mathrm{RMSE}_{\mathrm{ref}}}
-$$
+```
 
-for the six principled pathway pairs (`base` $\to$ `slow_only`, `hamiltonian_only` $\to$ `no_jump`, `no_slow` $\to$ `full` for Slow; `base` $\to$ `jump_only`, `hamiltonian_only` $\to$ `no_slow`, `no_jump` $\to$ `full` for Jump), alongside mechanism-activation diagnostics (mean $\lambda$ ratio `abrupt`/`normal`, $\operatorname{Spearman}(\lambda, s_{\mathrm{jump}})$, `slow_to_base_ratio` `high`/`low` drift, and lag-1 slow-mean autocorrelation). All required columns are saved in each run's `predictions.csv`.
+for the six principled pathway pairs (`base` $`\to`$ `slow_only`, `hamiltonian_only` $`\to`$ `no_jump`, `no_slow` $`\to`$ `full` for Slow; `base` $`\to`$ `jump_only`, `hamiltonian_only` $`\to`$ `no_slow`, `no_jump` $`\to`$ `full` for Jump), alongside mechanism-activation diagnostics (mean $`\lambda`$ ratio `abrupt`/`normal`, $`\mathrm{Spearman}(\lambda, s_{\mathrm{jump}})`$, `slow_to_base_ratio` `high`/`low` drift, and lag-1 slow-mean autocorrelation). All required columns are saved in each run's `predictions.csv`.
 
 ---
 
@@ -317,10 +317,10 @@ Use `--variant` in `experiments/run_experiment.py` to select any mechanism confi
 | `no_slow` | – | ✓ | ✓ | **J+H** |
 | `no_jump` | ✓ | – | ✓ | **S+H** |
 | `full` | ✓ | ✓ | ✓ | **Full = DTH-PLVM** |
-| `full_no_slow_gate` | ✓ | ✓ | ✓ | Forces $g_{s,t} \equiv 1$ (ablates drift-selective gate) |
-| `full_no_moment` | ✓ | ✓ | ✓ | Plug-in decoder $g_\theta(\mathbb{E}[z])$, removes covariance term |
-| `full_no_jump_innovation` | ✓ | ✓ | ✓ | Feeds $\mathbf{0}$ instead of $\delta u_t$ to jump intensity |
-| `full_no_jump_sparsity` | ✓ | ✓ | ✓ | Disables $\mathcal{R}_{\mathrm{jump}}$ |
+| `full_no_slow_gate` | ✓ | ✓ | ✓ | Forces $`g_{s,t} \equiv 1`$ (ablates drift-selective gate) |
+| `full_no_moment` | ✓ | ✓ | ✓ | Plug-in decoder $`g_\theta(\mathbb{E}[z])`$, removes covariance term |
+| `full_no_jump_innovation` | ✓ | ✓ | ✓ | Feeds $`\mathbf{0}`$ instead of $`\delta u_t`$ to jump intensity |
+| `full_no_jump_sparsity` | ✓ | ✓ | ✓ | Disables $`\mathcal{R}_{\mathrm{jump}}`$ |
 
 > Do not double-count `slow_jump` and `no_hamiltonian` when aggregating results. `configs/ablation_matrix_complete.csv` runs all 13 variants for both `tts_oc_ndplvm` and `legacy_oc_ndplvm` across all datasets.
 
@@ -332,11 +332,11 @@ All reported values come directly from the manuscript (*Dual-Timescale Hamiltoni
 
 ### Comparison with Existing Methods (Table I)
 
-Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP for `CO2ABS`, `CO2COMP`, and `HLT` are scaled by $10^{-3}$; `REFORMER` is in original target units. Best mean per dataset and metric is shown in **bold**.
+Five seeds ($`\text{mean} \pm \text{SEM}`$), unified protocol. RMSE, MAE, and SEP for `CO2ABS`, `CO2COMP`, and `HLT` are scaled by $`10^{-3}`$; `REFORMER` is in original target units. Best mean per dataset and metric is shown in **bold**.
 
-#### CO2ABS ($\times 10^{-3}$)
+#### CO2ABS ($`\times 10^{-3}`$)
 
-| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
+| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $`\text{R}^2`$ ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | OC-NDPLVM | 2.696 ± 0.342 | 2.125 ± 0.225 | 2.357 ± 0.231 | 0.4397 ± 0.1521 |
 | NDPLVM | 7.427 ± 0.650 | 6.395 ± 0.664 | 5.509 ± 0.651 | −3.1193 ± 0.6876 |
@@ -347,9 +347,9 @@ Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP 
 | DMVAER | 7.905 ± 0.668 | 6.798 ± 0.652 | 6.188 ± 0.453 | −3.6571 ± 0.7431 |
 | **DTH-PLVM** | **1.165 ± 0.372** | **1.004 ± 0.373** | **0.708 ± 0.051** | **0.8615 ± 0.0894** |
 
-#### CO2COMP ($\times 10^{-3}$)
+#### CO2COMP ($`\times 10^{-3}`$)
 
-| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
+| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $`\text{R}^2`$ ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | OC-NDPLVM | 3.328 ± 0.050 | 2.613 ± 0.044 | 3.234 ± 0.033 | 0.9465 ± 0.0014 |
 | NDPLVM | 7.677 ± 0.193 | 6.263 ± 0.189 | 5.880 ± 0.103 | 0.7248 ± 0.0133 |
@@ -360,9 +360,9 @@ Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP 
 | DMVAER | 7.390 ± 0.242 | 6.102 ± 0.218 | 5.543 ± 0.112 | 0.7449 ± 0.0163 |
 | **DTH-PLVM** | **3.178 ± 0.012** | **2.489 ± 0.010** | **3.130 ± 0.014** | **0.9497 ± 0.0005** |
 
-#### HLT (Two-Regime Subset, CLI id `HLT4`, $\times 10^{-3}$)
+#### HLT (Two-Regime Subset, CLI id `HLT4`, $`\times 10^{-3}`$)
 
-| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
+| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $`\text{R}^2`$ ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | OC-NDPLVM | 16.308 ± 0.943 | 12.601 ± 0.888 | 14.245 ± 0.473 | 0.8765 ± 0.0146 |
 | NDPLVM | 19.038 ± 1.224 | 15.621 ± 1.130 | 13.396 ± 0.766 | 0.8271 ± 0.0220 |
@@ -375,7 +375,7 @@ Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP 
 
 #### REFORMER (Original Scale)
 
-| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
+| Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $`\text{R}^2`$ ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | OC-NDPLVM | 1.7797 ± 0.3704 | 1.5275 ± 0.3515 | 0.9538 ± 0.1281 | −1.6535 ± 0.9868 |
 | NDPLVM | 4.2266 ± 0.1804 | 4.0216 ± 0.1794 | 1.2987 ± 0.0489 | −11.8487 ± 1.1056 |
@@ -387,15 +387,15 @@ Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP 
 | **DTH-PLVM** | **0.6266 ± 0.0042** | **0.4158 ± 0.0061** | **0.6248 ± 0.0040** | **0.7196 ± 0.0037** |
 
 > [!TIP]
-> **Key Takeaway**: DTH-PLVM achieves the lowest mean macro RMSE across **all four** industrial units, with the largest margins on `CO2ABS` and `REFORMER` (flipping pooled $\text{R}^2$ from negative for every external baseline to `+0.7196`). The larger baseline errors on `CO2ABS` and `REFORMER` reflect model–process suitability under strong regime shifts rather than general failure of those baselines (which remain competitive on `CO2COMP` and `HLT`).
+> **Key Takeaway**: DTH-PLVM achieves the lowest mean macro RMSE across **all four** industrial units, with the largest margins on `CO2ABS` and `REFORMER` (flipping pooled $`\text{R}^2`$ from negative for every external baseline to `+0.7196`). The larger baseline errors on `CO2ABS` and `REFORMER` reflect model–process suitability under strong regime shifts rather than general failure of those baselines (which remain competitive on `CO2COMP` and `HLT`).
 
 ---
 
 ### Ablation Study (Table II)
 
-Five core configurations under the identical protocol (same units as Table I: $\times 10^{-3}$ for `CO2ABS`, `CO2COMP`, `HLT`). **S** = Slow-state conditioning, **J** = Jump-moment modelling, **H** = Hamiltonian control, **Full** = S + J + H = DTH-PLVM.
+Five core configurations under the identical protocol (same units as Table I: $`\times 10^{-3}`$ for `CO2ABS`, `CO2COMP`, `HLT`). **S** = Slow-state conditioning, **J** = Jump-moment modelling, **H** = Hamiltonian control, **Full** = S + J + H = DTH-PLVM.
 
-| Dataset | Config | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
+| Dataset | Config | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $`\text{R}^2`$ ↑ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **CO2ABS** | H | 1.205 ± 0.266 | 1.030 ± 0.264 | 0.742 ± 0.043 | 0.8744 ± 0.0584 |
 | | S+H | 0.868 ± 0.096 | 0.679 ± 0.093 | 0.756 ± 0.070 | 0.9427 ± 0.0118 |
@@ -423,19 +423,19 @@ Five core configurations under the identical protocol (same units as Table I: $\
 - **Process-dependent benefit of S and J**: `CO2ABS` peaks with `J+H`, `HLT` with `S+H`, and `CO2COMP` gains modestly over an already strong `H`-only predictor.
 - **Hamiltonian control (H) is consistently critical**: removing `H` (`S+J`) degrades RMSE across all four datasets — severely on `CO2ABS` and `HLT` — confirming the central role of analytical posterior control.
 - **Non-additive interactions**: combining `S` and `J` need not strictly dominate every reduced configuration (`S+H` or `J+H`); mean- and variance-conditioning strengths should match process dynamics.
-- **Second-moment pathway**: since $\mathbb{E}[\Delta c_J] = 0$, jump-driven gains enter point estimates strictly via the quadratic observation map through learned (possibly signed) curvature coefficients $\kappa_i$.
+- **Second-moment pathway**: since $`\mathbb{E}[\Delta c_J] = 0`$, jump-driven gains enter point estimates strictly via the quadratic observation map through learned (possibly signed) curvature coefficients $`\kappa_i`$.
 
 ---
 
 ### Paired Gains & Error Decomposition
 
-Conditional macro-RMSE reductions computed directly from Table II means via $100\cdot(\mathrm{RMSE}_{\mathrm{ref}} - \mathrm{RMSE}_{\mathrm{cand}})/\mathrm{RMSE}_{\mathrm{ref}}$ (Figures 4–5):
+Conditional macro-RMSE reductions computed directly from Table II means via $`100\cdot(\mathrm{RMSE}_{\mathrm{ref}} - \mathrm{RMSE}_{\mathrm{cand}})/\mathrm{RMSE}_{\mathrm{ref}}`$ (Figures 4–5):
 
 | Pathway Addition | CO2ABS | CO2COMP | HLT | REFORMER |
 | :--- | :---: | :---: | :---: | :---: |
-| **`+H`** (`S+J` $\to$ `Full`) | **74.7%** reduction | 6.3% reduction | **41.3%** reduction | **61.5%** reduction |
-| **`+Slow`** (`H` $\to$ `S+H`) | **28.0%** reduction | 0.87% reduction | **8.6%** reduction | 1.9% reduction |
-| **`+Jump`** (`H` $\to$ `J+H`) | **39.1%** reduction | 1.3% reduction | 4.4% reduction | 1.8% reduction |
+| **`+H`** (`S+J` $`\to`$ `Full`) | **74.7%** reduction | 6.3% reduction | **41.3%** reduction | **61.5%** reduction |
+| **`+Slow`** (`H` $`\to`$ `S+H`) | **28.0%** reduction | 0.87% reduction | **8.6%** reduction | 1.9% reduction |
+| **`+Jump`** (`H` $`\to`$ `J+H`) | **39.1%** reduction | 1.3% reduction | 4.4% reduction | 1.8% reduction |
 
 Separating error structure (Figure 6): `J+H` reduces RMSE and MAE on `CO2ABS` substantially more than SEP, and `S+H` exhibits the same pattern on `HLT`. Because SEP reflects centered residual dispersion whereas RMSE/MAE also include persistent bias, these gains primarily correct **level/offset errors** rather than merely shrinking residual variance.
 
@@ -443,7 +443,7 @@ Separating error structure (Figure 6): `J+H` reduces RMSE and MAE on `CO2ABS` su
 
 ### Internal-State Trace (Table III)
 
-Evaluated on `REFORMER` (`Full`, seed `1024`) at abrupt target $t = 1140$ (where the abruptness score exceeds the $q_{95}$ threshold), using **fixed** `Full`-model weights and history (variances averaged across the $d_z = 8$ latent dimensions, predictions in original quality units):
+Evaluated on `REFORMER` (`Full`, seed `1024`) at abrupt target $t = 1140$ (where the abruptness score exceeds the $`q_{95}`$ threshold), using **fixed** `Full`-model weights and history (variances averaged across the $`d_z = 8`$ latent dimensions, predictions in original quality units):
 
 | Prior-Moment Quantity | Value | Stepwise Prediction | Value |
 | :--- | :---: | :--- | :---: |
@@ -451,10 +451,10 @@ Evaluated on `REFORMER` (`Full`, seed `1024`) at abrupt target $t = 1140$ (where
 | Base mean prior variance | `1.279461` | `+ Slow mean` | `5.450049` |
 | Slow added mean variance | `0.003646` | `+ Slow variance` | `5.450028` |
 | Jump added mean variance | `0.027715` | `+ Jump variance` | `5.449869` |
-| Final mean prior variance | `1.310821` | Observed quality $y_t$ | `4.860148` |
+| Final mean prior variance | `1.310821` | Observed quality $`y_t`$ | `4.860148` |
 | Last posterior shift norm | `0.607902` | Final absolute error | `0.589720` |
 
-At this abrupt step, the jump variance contribution is $\approx \mathbf{7.6\times}$ larger than the continuous slow variance contribution (`0.027715 / 0.003646`), while the signed decoder shifts are positive for slow-mean and negative for slow/jump variance — directly verifying the second-moment curvature pathway ($\kappa_i$ can be negative). Together with the algebraic stationarity of $\nu^*$, this provides a mechanism-level explanation of the dataset-level ablations.
+At this abrupt step, the jump variance contribution is $`\approx \mathbf{7.6\times}`$ larger than the continuous slow variance contribution (`0.027715 / 0.003646`), while the signed decoder shifts are positive for slow-mean and negative for slow/jump variance — directly verifying the second-moment curvature pathway ($`\kappa_i`$ can be negative). Together with the algebraic stationarity of $`\nu^*`$, this provides a mechanism-level explanation of the dataset-level ablations.
 
 ---
 
@@ -464,29 +464,29 @@ One-at-a-time perturbation of eight key hyperparameters (Figure 9, Table V) acro
 
 | Mechanism | Hyperparameter | Lower | Default | Higher |
 | :--- | :--- | :---: | :---: | :---: |
-| **Slow** | Time-scale factor $\varepsilon_s$ | 0.05 | **0.10** | 0.20 |
-| | EMA rate $\rho$ | 0.005 | **0.010** | 0.020 |
-| | Slow mean bound $B_s$ | 0.05 | **0.10** | 0.20 |
-| | Continuous-variance scale $s_v$ | 0.125 | **0.250** | 0.500 |
-| **Jump** | Intensity cap $\lambda_{\max}$ | 0.10 | **0.20** | 0.40 |
-| | Sparsity weight $\eta_J$ | $1\times 10^{-4}$ | **$2\times 10^{-4}$** | $4\times 10^{-4}$ |
-| **Hamiltonian** | Diffusion init scale ($\ell_L = \operatorname{softplus}^{-1}(1.35)$) | 0.675 | **1.35** | 2.70 |
-| | Value-network learning rate | $5\times 10^{-4}$ | **$1\times 10^{-3}$** | $2\times 10^{-3}$ |
+| **Slow** | Time-scale factor $`\varepsilon_s`$ | 0.05 | **0.10** | 0.20 |
+| | EMA rate $`\rho`$ | 0.005 | **0.010** | 0.020 |
+| | Slow mean bound $`B_s`$ | 0.05 | **0.10** | 0.20 |
+| | Continuous-variance scale $`s_v`$ | 0.125 | **0.250** | 0.500 |
+| **Jump** | Intensity cap $`\lambda_{\max}`$ | 0.10 | **0.20** | 0.40 |
+| | Sparsity weight $`\eta_J`$ | $`1\times 10^{-4}`$ | **$`2\times 10^{-4}`$** | $`4\times 10^{-4}`$ |
+| **Hamiltonian** | Diffusion init scale ($`\ell_L = \mathrm{softplus}^{-1}(1.35)`$) | 0.675 | **1.35** | 2.70 |
+| | Value-network learning rate | $`5\times 10^{-4}`$ | **$`1\times 10^{-3}`$** | $`2\times 10^{-3}`$ |
 
 Representative paired-seed macro-RMSE changes (Table IV; computed per seed relative to each dataset's own default):
 
 | Dataset | Default Macro RMSE | Perturbation | Paired RMSE Change |
 | :--- | :---: | :--- | :---: |
-| CO2ABS | 1.165 ± 0.372 ($\times 10^{-3}$) | Diffusion init `1.35 → 0.675` | **+330.26 ± 158.47%** |
-| CO2COMP† | 3.364 ± 0.051 ($\times 10^{-3}$) | Diffusion init `1.35 → 0.675` | −1.45 ± 1.13% |
-| HLT | 3.931 ± 1.103 ($\times 10^{-3}$) | Diffusion init `1.35 → 0.675` | **+473.91 ± 251.40%** |
+| CO2ABS | 1.165 ± 0.372 ($`\times 10^{-3}`$) | Diffusion init `1.35 → 0.675` | **+330.26 ± 158.47%** |
+| CO2COMP† | 3.364 ± 0.051 ($`\times 10^{-3}`$) | Diffusion init `1.35 → 0.675` | −1.45 ± 1.13% |
+| HLT | 3.931 ± 1.103 ($`\times 10^{-3}`$) | Diffusion init `1.35 → 0.675` | **+473.91 ± 251.40%** |
 | REFORMER | 0.6266 ± 0.0042 | Diffusion init `1.35 → 0.675` | +14.63 ± 5.44% |
 | REFORMER | 0.6266 ± 0.0042 | Diffusion init `1.35 → 2.700` | +2.18 ± 0.76% |
 | REFORMER | 0.6266 ± 0.0042 | Value LR `1e-3 → 2e-3` | +5.05 ± 1.80% |
 
 > † `CO2COMP` sensitivity runs cap training windows at 80,000 per regime, so its default is not directly comparable to the full-window Table I result (`3.178`).
 
-The dominant sensitivity is **asymmetric** with respect to the Hamiltonian diffusion initialization $L$: halving it sharply degrades RMSE on `CO2ABS` and `HLT`, whereas doubling it has mild impact, since $L$ scales both $\nu^*$ and the proposal step $\Delta t\,L\nu^*$. Practically, retain the backbone and tune diffusion initialization and pathway strengths to the target process dynamics.
+The dominant sensitivity is **asymmetric** with respect to the Hamiltonian diffusion initialization $L$: halving it sharply degrades RMSE on `CO2ABS` and `HLT`, whereas doubling it has mild impact, since $L$ scales both $`\nu^*`$ and the proposal step $`\Delta t\,L\nu^*`$. Practically, retain the backbone and tune diffusion initialization and pathway strengths to the target process dynamics.
 
 ---
 
@@ -555,7 +555,7 @@ python experiments/verify_new_data_package.py           # data/ layout and regim
 python experiments/validate_teacher_datasets.py         # dataset_info.json vs CSV shape checks
 ```
 
-> Run `verify_core_math_consistency.py` after any code edit: it verifies numerical equivalence to the backbone when all three flags are disabled, confirms persistent chronological training invariants, and asserts positive definiteness of the value Hessian $P \succ 0$.
+> Run `verify_core_math_consistency.py` after any code edit: it verifies numerical equivalence to the backbone when all three flags are disabled, confirms persistent chronological training invariants, and asserts positive definiteness of the value Hessian $`P \succ 0`$.
 
 ---
 
@@ -564,7 +564,7 @@ python experiments/validate_teacher_datasets.py         # dataset_info.json vs C
 - **Baseline reimplementations**: `ndplvm`, `dplvm`, `nplvr`, `pdtm`, `dbpsfa`, and `dmvaer` are independent PyTorch reimplementations under a unified interface preserving each method's core modelling idea (not official authors' code; `DMVAER` was additionally cross-checked against the Apache-2.0 InduTS-SS benchmark). See `docs/BASELINE_IMPLEMENTATION_NOTES.md` for per-method details and DOIs.
 - **Immutable backbone anchors**: `legacy/` and `reference_original/` are deliberately duplicated byte-identical copies of the original OC-NDPLVM reproduction verified against `ORIGINAL_CODE_SHA256.txt`. Do not modify them.
 - **Terminology**: `teacher_*` in filenames refers to datasets provided by our academic advisor — there is no teacher–student knowledge distillation anywhere in this codebase.
-- **Scope of "Hamiltonian"**: refers strictly to the local analytical stationarity relation $\nu^* = -L^\top \nabla_z V_\omega$ for the parameterized strictly convex quadratic value subproblem, not global symplectic/Poisson conservation.
+- **Scope of "Hamiltonian"**: refers strictly to the local analytical stationarity relation $`\nu^* = -L^\top \nabla_z V_\omega`$ for the parameterized strictly convex quadratic value subproblem, not global symplectic/Poisson conservation.
 - **Release scope**: this release ships the model, training/evaluation engine, and experiment drivers; table-assembly scripts, regime-stratification aggregation scripts, split manifests, and raw proprietary plant data are excluded. Every per-run output required to reconstruct all tables is produced directly by the runners.
 
 <details>
@@ -611,3 +611,4 @@ If you find this work or codebase useful in your research, please cite:
   doi     = {10.1109/TII.2024.3435466}
 }
 ```
+
