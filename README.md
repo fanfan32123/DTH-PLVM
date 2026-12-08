@@ -237,10 +237,10 @@ Four industrial datasets from **distinct processing units of a single chemical p
 | :--- | :--- | :---: | :--- | :---: | :---: |
 | `CO2ABS` | $\text{CO}_2$ absorption column | 11 | `quality_last_column` | 1 (`state1`) | 30,000 |
 | `CO2COMP` | $\text{CO}_2$ four-stage compression ($\text{O}_2$ content) | 13 | `AI3012` | 4 (`state1`–`state4`) | 617,526 |
-| `HLT4` | High-low temperature shift converter | 26 | `residual_CO_quality` | 4 (`mode1`–`mode4`) | 2,535 |
+| **HLT** (`HLT4`) | High-low temperature shift converter (**two-regime subset**) | 26 | Column `11` (original index 11) | 2 (`state1`, `state2`) | 20,000 |
 | `REFORMER` | Primary reformer (一段炉) | 13 | `AR03001.PV` | 1 (`state1`) | 14,000 |
 
-> `HLT4` corresponds to the dataset labeled **HLT** in the manuscript. Superseded earlier datasets (`HLT`, `PD`) mentioned in legacy notes are not shipped and are rejected by `--dataset`.
+> The final experiments use the **two-regime HLT subset** (`state1` and `state2`, 10,000 rows each; 20,000 rows total) rather than the earlier 4-mode `HLT4` (`mode1`–`mode4`, 2,535 rows) dataset. For CLI compatibility, the code retains `--dataset HLT4` and `data/HLT4/{train,val,test}/state{1,2}.csv` as the directory and runner identifier. Superseded legacy datasets (`HLT`, `PD`) are not shipped and are rejected by `--dataset`.
 
 ### Expected Directory Layout & Loader Contract
 
@@ -262,7 +262,7 @@ $$
 s_t = \frac{\lVert x_t - \operatorname{EMA}_{t-1}(x) \rVert_2}{\sqrt{d_x}},
 $$
 
-defines a **train-prefix $q_{95}$ threshold**. A split boundary is shifted to the nearest legal boundary only if a segment would otherwise contain zero $q_{95}$ jump episodes, and never cuts inside an episode. `CO2ABS`, `REFORMER`, all four `CO2COMP` regimes, and `HLT4/mode2` retain $60/20/20$; `HLT4` `mode1`/`mode3`/`mode4` are boundary-adjusted (`mode1` $\to 51.3 / 28.7 / 20.0$) so every split contains at least one jump episode. **No quality label is ever used to construct or select splits**, and scalers are fitted strictly on the training split pooled across regimes.
+defines a **train-prefix $q_{95}$ threshold**. A split boundary is shifted to the nearest legal boundary only if a segment would otherwise contain zero $q_{95}$ jump episodes, and never cuts inside an episode. `CO2ABS`, `REFORMER`, and all four `CO2COMP` regimes retain the default $60/20/20$ chronological split. For the **two-regime HLT subset** (`state1`, `state2`, 10,000 rows each), the overall split is exact $60/20/20$ (`12,000 / 4,000 / 4,000` rows; `11,984 / 3,984 / 3,984` effective $H=1, h=8$ windows) with fixed final $20\%$ test segments (`8001–10000` per regime): `state1` uses `1–5900` / `5901–8000` / `8001–10000` ($59/21/20$) and `state2` uses `1–6100` / `6101–8000` / `8001–10000` ($61/19/20$), selected strictly on the first 8,000 development points without accessing test data. **No test target is ever used to construct or select splits**, and scalers are fitted strictly on the training split pooled across regimes.
 
 ---
 
@@ -360,7 +360,7 @@ Five seeds ($\text{mean} \pm \text{SEM}$), unified protocol. RMSE, MAE, and SEP 
 | DMVAER | 7.390 ± 0.242 | 6.102 ± 0.218 | 5.543 ± 0.112 | 0.7449 ± 0.0163 |
 | **DTH-PLVM** | **3.178 ± 0.012** | **2.489 ± 0.010** | **3.130 ± 0.014** | **0.9497 ± 0.0005** |
 
-#### HLT (`HLT4`, $\times 10^{-3}$)
+#### HLT (Two-Regime Subset, CLI id `HLT4`, $\times 10^{-3}$)
 
 | Model | Macro RMSE ↓ | Macro MAE ↓ | Macro SEP ↓ | Pooled $\text{R}^2$ ↑ |
 | :--- | :---: | :---: | :---: | :---: |

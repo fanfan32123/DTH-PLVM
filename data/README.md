@@ -6,7 +6,7 @@ The CSVs are **not** redistributed. Recreate them with `experiments/prepare_teac
 ```
 data/CO2ABS/{train,val,test}/state1.csv
 data/CO2COMP/{train,val,test}/state{1,2,3,4}.csv
-data/HLT4/{train,val,test}/mode{1,2,3,4}.csv
+data/HLT4/{train,val,test}/state{1,2}.csv   # HLT two-regime subset (CLI compatibility id: HLT4)
 data/REFORMER/{train,val,test}/state1.csv
 ```
 
