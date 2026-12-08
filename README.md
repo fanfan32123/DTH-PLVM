@@ -31,30 +31,15 @@ When all three mechanisms are switched off, the architecture reduces **strictly*
 > **Naming Map** — The same model appears under several labels across the paper and codebase:
 > `DTH-PLVM` (manuscript) $`\equiv`$ `TwoTimeScaleOCNDPLVM` (class in `src/model.py`) $`\equiv`$ `tts_oc_ndplvm` (CLI `--model` flag) $`\equiv`$ `TS-OC-NDPLVM` / `TS-HC-OC-NDPLVM` (earlier internal notes).
 
-### Architecture Flow
+### Architecture Overview
 
-```mermaid
-flowchart LR
-    U["Process Covariates u_t"] --> GRU["GRU Encoder + PlanarFlow Backbone"]
-    U --> EMA["Low-Frequency Baseline u_bar_t & Innovation delta_u_t"]
+<p align="center">
+  <img src="assets/architecture.jpg" alt="DTH-PLVM Architecture Overview" width="100%" />
+</p>
 
-    EMA --> Slow["1. Persistent Slow SDE (c_t, v_cont)"]
-    EMA --> Jump["2. Compensated Jump Moment (lambda_t, v_jump)"]
-    Slow --> Jump
-
-    GRU --> Base["Base Fast Prior (mu_base, v_base)"]
-    Slow -->|"FiLM + Drift-Selective Gate g_s"| Prior["Modulated Fast Prior (mu_pri, v_pri)"]
-    Jump -->|"Shared Variance Loading M⊙M"| Prior
-    Base --> Prior
-
-    Prior --> Dec["3. Moment-Aware Quadratic Decoder -> y_hat_t"]
-    Prior --> Ham["4. Hamiltonian Control (nu* = -L^T grad_z V_w)"]
-    Dec -->|"Context xi_t"| Ham
-
-    Prior --> Fusion["Stabilized Precision-Weighted Fusion"]
-    Ham -->|"Proposal (mu_ctrl, v_ctrl)"| Fusion
-    Fusion --> Post["Posterior State (mu_post, v_post)"]
-```
+<p align="center">
+  <em>Overall architecture of DTH-PLVM: (a) conceptual extension over OC-NDPLVM with a persistent slow operating-condition state; (b) temporal unrolling coupling fast latent dynamics, slow modulation, and Hamiltonian-consistent control; (c) one-step inference and precision-weighted posterior update.</em>
+</p>
 
 ---
 
